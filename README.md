@@ -1,5 +1,29 @@
 # jev-baseball
 
+## ひと目でわかる
+
+**問い:** 「Jev」（TypeSafe 社の AI。文章で答えず、「はい／いいえの確率」など決まった形の答えだけを返す）に野球の予測をさせると、昔からある単純な統計の予測より当たるのか？
+
+**やり方:** 毎回、何を比べて、どうなったら「勝ち」とするかを先に書いて公開してから（事前登録）、Jev に一度だけ質問しました。比べた相手は、ゾーンからの距離だけを見る簡単な式や、「去年の成績を平均に少し寄せる」教科書的な予測（Marcel）などです。
+
+**結果:** 4 つの研究のどれでも、Jev は比べた統計の予測に勝てませんでした。
+- 研究 1（ABS チャレンジで判定が覆るか）: 単純なモデルのほうが当たった。
+- 研究 2（来季の打撃成績が上がるか下がるか）: 当てずっぽうよりは当たるが、教科書的な予測には負けた。動きの大きさを小さく見積もりすぎる。
+- 研究 3（ドラフト前のスカウト評を読ませる）と研究 4（来日前の Wikipedia 記事を読ませて外国人選手の 1 年目を予想）: Jev が読み取った特徴を足しても、数字だけの予測より良くならなかった（NO GAIN）。記事の中身自体はちゃんと読めていた。
+
+<p align="center"><img src="docs/images/jev_vs_baselines.png" alt="研究 1・2・4 で、Jev を使った予測と比べた相手の予測の誤差を並べた棒グラフ。どれも Jev のほうが誤差が大きい" width="560"></p>
+
+```mermaid
+flowchart LR
+  A[比べ方と勝ちの条件を<br>先に書いて公開] --> B[選手の成績や記事を<br>Jev に質問（1 回だけ）]
+  B --> C[同じ選手で<br>統計の予測と比べる]
+  C --> D[勝ち / 負け / 差なし<br>を判定]
+```
+
+図は `docs/make_readme_figs.py` が `results/` などにある出力ファイルの数字を読んで描いています（研究 3 は採点結果のファイルが残っていないため図にしていません）。Wikipedia やスカウト評の本文はリポジトリに入れていません。
+
+---
+
 Testing [TypeSafe Jev](https://docs.typesafe.ai) — a "decision-only" model that answers typed
 questions with probabilities instead of text — on MLB data, with every study pre-registered
 before the first Jev call.

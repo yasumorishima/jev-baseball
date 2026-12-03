@@ -23,6 +23,7 @@ The owner starts a session with just 「続き」/「つづきから」.
   Study 3 `picks.json`/`sample.json`, Study 2 `train/test/probe.json`, all `raw.jsonl`/`jev_raw.jsonl`
   files) are gone. No result is lost, but Studies 2-4 cannot currently be re-run from the repo exactly.
 - 2026-11-23 (cloud): added "Evaluation practice (評価の作法, 2026-11 addition)" from Anthropic "Building strong safety evaluations" (owner: 「今後の評価の糧にしたい」); no other section changed. Same addition made in mlb-win-probability, npb-foreign-statcast, baseball-bayes, npb-prediction, mlb-data-pipeline, jev-baseball (mlb-pitch-forecast is not attached to this session).
+- 2026-12-03 (cloud, owner: 「各レポジトリ、非エンジニアでも分かるように…」): README got a plain-Japanese 「ひと目でわかる」 section at the top (question, how each study was run, results of Studies 1-4 in one line each, a Mermaid flow) and `docs/images/jev_vs_baselines.png`, drawn by `docs/make_readme_figs.py` from the committed outputs (`results/analyze_output.txt`, `study2-projection/results/analyze_output.txt`, `study4-foreign/results/analyze4.out`; no number typed by hand, no Jev call). Study 3 is not drawn (its scoring output was never committed). No third-party text added.
 
 ## What this is
 Tests of TypeSafe Jev (`typesafe/jev-1.13`, a decision-only model that returns typed probabilities) on

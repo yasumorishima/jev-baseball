@@ -24,6 +24,8 @@ The owner starts a session with just 「続き」/「つづきから」.
   files) are gone. No result is lost, but Studies 2-4 cannot currently be re-run from the repo exactly.
 - 2026-11-23 (cloud): added "Evaluation practice (評価の作法, 2026-11 addition)" from Anthropic "Building strong safety evaluations" (owner: 「今後の評価の糧にしたい」); no other section changed. Same addition made in mlb-win-probability, npb-foreign-statcast, baseball-bayes, npb-prediction, mlb-data-pipeline, jev-baseball (mlb-pitch-forecast is not attached to this session).
 - 2026-12-03 (cloud, owner: 「各レポジトリ、非エンジニアでも分かるように…」): README got a plain-Japanese 「ひと目でわかる」 section at the top (question, how each study was run, results of Studies 1-4 in one line each, a Mermaid flow) and `docs/images/jev_vs_baselines.png`, drawn by `docs/make_readme_figs.py` from the committed outputs (`results/analyze_output.txt`, `study2-projection/results/analyze_output.txt`, `study4-foreign/results/analyze4.out`; no number typed by hand, no Jev call). Study 3 is not drawn (its scoring output was never committed). No third-party text added.
+- 2026-12-26 (cloud, owner: 「はい」 to the reproducibility work): Studies 2 and 3 can be re-run from the repo and public sources, and give
+  the published numbers (Next tasks 2 and 3, README "Reproduce"). No Jev call. Study 4 (task 1) in progress.
 
 ## What this is
 Tests of TypeSafe Jev (`typesafe/jev-1.13`, a decision-only model that returns typed probabilities) on
@@ -98,15 +100,10 @@ The open work is reproducibility, which needs no Jev call:
      exact match is not guaranteed: report any difference as a fact; never edit the frozen outputs.
    - Commit `study4-foreign/manifest.csv` (key_mlbam, lang, title, revid, timestamp, identity verdict —
      no text), and correct the README sentence if the rebuild cannot match.
-2. **Study 2 pinned snapshot (no API).** `prepare.py` reads `mart_batter_season.parquet` from HF
-   `yasumorishima/mlb-stats`; that file has changed since the freeze (last commit 2026-10-19). Find the
-   HF dataset revision whose file md5 is `bcdbddd9ffd1d2da616536833f261bc4`, record it in
-   `study2-projection/README` or the main README, and check that `analyze.py` reproduces
-   `results/analyze_output.txt`. Run `prepare.py` only in a scratch copy: it **overwrites
-   `frozen.json`**.
-3. **Study 3** (no API, optional): `collect.py` labels debut by the collection date, so a re-collection
-   today changes the outcome. Note in README that the frozen sample md5 is
-   `0429dc62f625cbab80a39d72f570e433` and that debuts must be cut at 2026-10-02 to reproduce.
+2. **Study 2: DONE 2026-12-26.** HF revision `07a4d4f991b8553443173d8e119e12740a22ae3a` holds the frozen file (as do four other
+   revisions of 2026-09-27 to 09-29); `analyze.py` reproduces `analyze_output.txt` exactly. Recipe in README.
+3. **Study 3: DONE 2026-12-26.** Re-collection gives the frozen sample md5; `analyze3.py` gives the published numbers; its output,
+   never committed before, is `study3-draft/results/analyze3.out`. If MLB edits a report the md5 will no longer match.
 
 Not a task now (record only; start only on the owner's instruction): the clean leak-free check named in
 Study 4 `PREREG.md` (arrivals after Jev's training data, frozen before their NPB stats are read).

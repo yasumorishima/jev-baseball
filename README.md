@@ -108,6 +108,12 @@ larger, registered test, not a finding.
 teammates or mascots (6 of 10 audited texts kept such clues). Cost: 310 calls, 253,708 input tokens,
 $0.0107 on OpenRouter's free allowance.
 
+**Reproduce (no Jev call; done 2026-12-26).** `collect.py`, then set every `debut` later than 2026-10-02 in
+`picks.json` to null (the script records debuts up to the day it runs), then `prepare3.py`: the sample's md5 is
+`0429dc62f625cbab80a39d72f570e433`, the frozen one. Copy `results/jev_answers.json` to
+`~/claude-scratch/jev/draft/answers.json` and run `analyze3.py` (about 2.5 minutes). The output,
+[`results/analyze3.out`](study3-draft/results/analyze3.out), equals the numbers above.
+
 ## Study 2 — is Jev a usable baseball prior when data are scarce?
 
 Design, metrics and readings: [`study2-projection/PREREG.md`](study2-projection/PREREG.md)
@@ -115,6 +121,13 @@ Design, metrics and readings: [`study2-projection/PREREG.md`](study2-projection/
 227 batters with ≥ 250 PA in both 2025 and 2026 (82 of the 2025 qualifiers did not reach 250 PA in
 2026 and are excluded — the result is about hitters who kept playing). Jev saw no name, team or
 exact age. Outcome: the change in wOBA, in five ordered bins; primary metric RPS (lower is better).
+
+**Reproduce (no Jev call; done 2026-12-26).** The input file changes every week, so take it from the revision with the
+frozen md5 `bcdbddd9ffd1d2da616536833f261bc4`:
+`https://huggingface.co/datasets/yasumorishima/mlb-stats/resolve/07a4d4f991b8553443173d8e119e12740a22ae3a/marts/mart_batter_season.parquet`.
+In a **copy** of `study2-projection/` (`prepare.py` overwrites `frozen.json`), with `results/jev_answers.jsonl` next to
+the scripts, `prepare.py` then `analyze.py` print exactly `results/analyze_output.txt`; `frozen.json` differs only in
+the 16th digit of the league average.
 
 | Forecaster | RPS ↓ | Brier of P(up) ↓ |
 |---|---|---|

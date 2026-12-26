@@ -25,7 +25,14 @@ The owner starts a session with just 「続き」/「つづきから」.
 - 2026-11-23 (cloud): added "Evaluation practice (評価の作法, 2026-11 addition)" from Anthropic "Building strong safety evaluations" (owner: 「今後の評価の糧にしたい」); no other section changed. Same addition made in mlb-win-probability, npb-foreign-statcast, baseball-bayes, npb-prediction, mlb-data-pipeline, jev-baseball (mlb-pitch-forecast is not attached to this session).
 - 2026-12-03 (cloud, owner: 「各レポジトリ、非エンジニアでも分かるように…」): README got a plain-Japanese 「ひと目でわかる」 section at the top (question, how each study was run, results of Studies 1-4 in one line each, a Mermaid flow) and `docs/images/jev_vs_baselines.png`, drawn by `docs/make_readme_figs.py` from the committed outputs (`results/analyze_output.txt`, `study2-projection/results/analyze_output.txt`, `study4-foreign/results/analyze4.out`; no number typed by hand, no Jev call). Study 3 is not drawn (its scoring output was never committed). No third-party text added.
 - 2026-12-26 (cloud, owner: 「はい」 to the reproducibility work): Studies 2 and 3 can be re-run from the repo and public sources, and give
-  the published numbers (Next tasks 2 and 3, README "Reproduce"). No Jev call. Study 4 (task 1) in progress.
+  the published numbers (Next tasks 2 and 3, README "Reproduce"). No Jev call.
+- 2026-12-26 (cloud, same request): Study 4 rebuilt, `study4-foreign/manifest.csv` (528 revisions, no text) and `manifest.py` (`fetch`
+  = back from the revision ids, checked by sha256). Batters equal the published output up to rounding in the last digits; pitchers
+  differ (MAE NUM .0448 / TEXT .0480, published .0451 / .0489), reading NO GAIN both times. Accepted articles 237 ja / 242 en (then
+  231 / 240). Changing the articles of up to 3 pitchers (up to 4 if only ja ones are dropped) never gives the published number, so
+  which ones differ is not known. `links.csv` now has 321 rows (original 312). Lesson: commit title, revision id and hash of every
+  text **with** the run. For a rebuild: Wikimedia answers 429 to about half of the requests from the shared cloud address (about 9 h in all; wait as
+  `Retry-After` says, one client), and Wikidata's `maxlag` answer is a 200 without `entities`, which stops `idgate4.py`.
 
 ## What this is
 Tests of TypeSafe Jev (`typesafe/jev-1.13`, a decision-only model that returns typed probabilities) on
@@ -75,31 +82,10 @@ Lessons taken from Anthropic, "Building strong safety evaluations" (2026-11-13),
 ## Next tasks (in order)
 No evaluation is pending: nothing in this repo forecasts an outcome that has not yet been scored
 (Studies 1-4 were all scored retrospectively; no Jev forecast targets NPB 2026 or MLB 2027).
-The open work is reproducibility, which needs no Jev call:
+No task is open. Reproducibility (needs no Jev call) was finished on 2026-12-26:
 
-1. **Study 4 rebuild manifest (no API).** README says the text is rebuilt "from revision ids", but no
-   revision ids are committed. Rebuild in a scratch dir outside the repo:
-   - pillar-1 inputs `links.csv`, `feat_bat.csv`, `feat_pit.csv` with the cloud recipe in
-     `yasumorishima/npb-foreign-statcast` `CLAUDE.md` (note: Chadwick grew; `link_foreign.py` now gives
-     313 rows vs the original 312 — record any sample difference);
-   - `cov_ja.py`, `cov_en.py` → `fetch_ja_text.py`, `fetch_en_text.py` → `idgate4.py` → `prepare4.py`.
-     Do not edit these scripts (rule 1). `cov_*.py`, `fetch_*_text.py` and `chk4b.py` hard-code
-     `/home/yasu/claude-scratch/...`; the others use `~/claude-scratch/...`. Make both paths exist in
-     the container instead: `mkdir -p ~/claude-scratch/jev/foreign ~/claude-scratch/npbmlb`, and if
-     `$HOME` is not `/home/yasu` and `/home/yasu` does not exist, `mkdir -p /home && ln -s "$HOME" /home/yasu`. Then check `[ "$(readlink -f /home/yasu)" = "$(readlink -f "$HOME")" ]`; if it fails (an existing `/home/yasu`), the two path families point to different places — stop and report.
-     Put the pillar-1 inputs in `~/claude-scratch/npbmlb/`. Do not edit `PREREG.md` (frozen, md5
-     `9c864ffc37e9a2ae3f2f593de85bf3a9`).
-   - Check against committed facts: `idgate4.log` (ja ok 231 / mismatch 5 / no_p3541 20; en 240 / 5 /
-     18), 174 called players = the keys of `results/jev_answers.json`, primary rows 51 / 69.
-   - Then run `analyze4.py` with the committed answers. It reads `~/claude-scratch/jev/foreign/answers.json`
-     and `probe.json` (not `results/`), so first `cp study4-foreign/results/jev_answers.json
-     ~/claude-scratch/jev/foreign/answers.json` and `cp study4-foreign/results/jev_probe.json
-     ~/claude-scratch/jev/foreign/probe.json` (a missing `probe.json` only prints "memory probe: not run"
-     — treat that line as a failed setup, not a result). Compare
-     with `results/analyze4.out` / `analyze4_probe.out`. Name search results and Wikidata drift, so an
-     exact match is not guaranteed: report any difference as a fact; never edit the frozen outputs.
-   - Commit `study4-foreign/manifest.csv` (key_mlbam, lang, title, revid, timestamp, identity verdict —
-     no text), and correct the README sentence if the rebuild cannot match.
+1. **Study 4: DONE 2026-12-26.** `manifest.csv` + `manifest.py fetch` → `prepare4.py` → `analyze4.py` gives `results/analyze4_rebuild.out`
+   (README "Reproduce"). Never edit the original outputs (`analyze4.out`, `analyze4_probe.out`, `idgate4.log`) or `manifest.csv`.
 2. **Study 2: DONE 2026-12-26.** HF revision `07a4d4f991b8553443173d8e119e12740a22ae3a` holds the frozen file (as do four other
    revisions of 2026-09-27 to 09-29); `analyze.py` reproduces `analyze_output.txt` exactly. Recipe in README.
 3. **Study 3: DONE 2026-12-26.** Re-collection gives the frozen sample md5; `analyze3.py` gives the published numbers; its output,
@@ -116,7 +102,7 @@ credit (see below).
 ## Data access (cloud network allowlist)
 Already allowed: `statsapi.mlb.com`, `baseballsavant.mlb.com`, `npb.jp`, `huggingface.co` (+ CDN hosts),
 `baseball-data.com`, `raw.githubusercontent.com`.
-Needed additionally for task 1: `ja.wikipedia.org`, `en.wikipedia.org`, `www.wikidata.org`
+Needed additionally for a Study 4 rebuild: `ja.wikipedia.org`, `en.wikipedia.org`, `www.wikidata.org`
 (set a descriptive User-Agent, as the scripts do; back off on 429).
 Needed only for Jev calls: `openrouter.ai`.
 

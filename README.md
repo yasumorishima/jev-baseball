@@ -47,7 +47,8 @@ written before he arrived add something?
   before 1 January, cleaned of markup, with the player's own names masked. An **identity gate** keeps an
   article only if its Wikidata MLB ID matches the player. A pre-freeze audit found that a name search had
   returned Randy Bass's article for Anthony Bass, a disambiguation page, a team page and a namesake. The
-  text is CC BY-SA and is not committed; the scripts rebuild it from revision ids.
+  text is CC BY-SA and is not committed; [`manifest.csv`](study4-foreign/manifest.csv) lists the revisions
+  (see "Reproduce" at the end of this section).
 - **Players**: 2016-2025 arrivals with MLB pitch data; 174 called; primary rows 51 batters
   (>= 100 PA) and 69 pitchers (>= 30 IP).
 - **Arms**: NUM = ridge on the pillar-1 MLB numbers plus text-length controls. TEXT = NUM plus five Jev
@@ -76,6 +77,27 @@ first season in Japan", asked separately, never an input) showed no detectable s
 carries nothing. Pitchers' signs all went the declared way. Post-hoc, in-sample correlations exist
 (e.g. put-away pitch +0.30) and are not claimed. Cost: 348 calls (main + probe), 1.07M input tokens,
 $0.045 on a free-tier key. Details: [`RESULTS.md`](study4-foreign/RESULTS.md).
+
+**Reproduce (no Jev call; done 2026-12-26).** The original run did not record which revisions it read, so the articles were
+searched for again with the study's own scripts, and [`manifest.csv`](study4-foreign/manifest.csv) records what that gave: title,
+revision id, time, sha256 of the text and identity verdict of 528 revisions (no text).
+
+1. Put `links.csv`, `feat_bat.csv` and `feat_pit.csv` in `~/claude-scratch/npbmlb/` (recipe in the `CLAUDE.md` of
+   [npb-foreign-statcast](https://github.com/yasumorishima/npb-foreign-statcast)).
+2. `python3 study4-foreign/manifest.py fetch` gets exactly those revisions and stops with an error if one is missing or differs.
+3. Copy `results/jev_answers.json` to `~/claude-scratch/jev/foreign/answers.json` and `results/jev_probe.json` to `probe.json`
+   there, then run `prepare4.py` and `analyze4.py`. The output is
+   [`results/analyze4_rebuild.out`](study4-foreign/results/analyze4_rebuild.out).
+
+| | MAE NUM, published | rebuilt | MAE TEXT, published | rebuilt | p, published | rebuilt | reading |
+|---|---|---|---|---|---|---|---|
+| Batters | 0.1308 | 0.1308 | 0.1364 | 0.1364 | 0.41 | 0.41 | NO GAIN both times |
+| Pitchers | 0.0451 | 0.0448 | 0.0489 | 0.0480 | 0.62 | 0.63 | NO GAIN both times |
+
+All 174 players that Jev was asked about have an accepted article again, and the batters' numbers are the same up to rounding in
+the last digits. **The pitchers' are not:** the name search and Wikidata have changed since (articles accepted now 237 ja / 242 en,
+then 231 / 240), and the text length is an input. Which pitchers' articles differ could not be found out. The published numbers stay
+the result; the Jev answers are the original ones, given on the original articles.
 
 ## Study 3 — Jev as a feature extractor: pre-draft reports blended with numbers
 
